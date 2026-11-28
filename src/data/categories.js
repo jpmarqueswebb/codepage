@@ -15,6 +15,4 @@ export const categories = [
   { id: 'fundos', label: 'Fundos & Texturas' },
   { id: 'divisas', label: 'Divisas & Faixas' },
   { id: 'entradas', label: 'Entradas na Rolagem' },
-  // Não é seção: páginas e painéis inteiros para replicar em outro cliente.
-  { id: 'modelos', label: 'Modelos Completos' },
 ];

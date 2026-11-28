@@ -15,6 +15,10 @@ const CSS = `
 @keyframes mdpHand{to{transform:rotate(360deg)}}
 @keyframes mdpRing{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:1}50%{transform:translate(-50%,-50%) scale(1.06);opacity:.4}}
 @keyframes mdpShine{0%,60%{left:-40%;opacity:0}70%{opacity:1}100%{left:130%;opacity:0}}
+@keyframes mdpFlow{0%,100%{transform:rotate(-35deg)}50%{transform:rotate(25deg)}}
+@keyframes mdpUp{0%{opacity:0;transform:translateY(8px)}10%,90%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes mdpType{0%,12%{transform:scaleX(0)}45%,100%{transform:scaleX(1)}}
+@keyframes mdpPress{0%,62%,72%,100%{transform:none;filter:none}66%{transform:translateY(-1px);filter:brightness(.85)}}
 @media (prefers-reduced-motion:reduce){.mdp-pv *{animation:none!important}}
 `;
 
@@ -143,6 +147,55 @@ function PainelBlog() {
   );
 }
 
+// Tela de login: tracinhos que fluem ao fundo, centro clareado e cartão de vidro subindo.
+function LoginBlog() {
+  const tracos = [];
+  for (let i = 0; i < 15; i++) for (let j = 0; j < 8; j++) tracos.push([i, j]);
+  return (
+    <div className="mdp-pv relative w-full h-44 overflow-hidden rounded-xl border border-black/5 bg-white text-[#0f0e0e]" style={{ fontFamily: FONT }}>
+      <style>{CSS}</style>
+      <div className="absolute inset-0">
+        {tracos.map(([i, j]) => {
+          const perto = Math.hypot(i - 11, j - 5.5) < 2.6;
+          return (
+            <span
+              key={`${i}-${j}`}
+              className="absolute h-px w-[9px] rounded-full origin-left"
+              style={{
+                left: `${i * 7 + 1}%`,
+                top: `${j * 13 + 4}%`,
+                background: perto ? 'rgba(176,30,45,.45)' : 'rgba(15,14,14,.13)',
+                animation: `mdpFlow ${4 + ((i + j) % 3)}s ease-in-out ${-((i * 0.37 + j * 0.23) % 4)}s infinite`,
+              }}
+            />
+          );
+        })}
+      </div>
+      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at center, rgba(255,255,255,.95) 0%, rgba(255,255,255,.6) 30%, transparent 64%)' }} />
+      <div className="relative h-full flex flex-col items-center justify-center" style={{ animation: 'mdpUp 6s cubic-bezier(.22,1,.36,1) infinite' }}>
+        <div className="text-[10px] font-extrabold mb-1.5" style={{ letterSpacing: '-.03em' }}>SUA<span style={{ color: R }}>LOGO</span></div>
+        <div className="w-[150px] rounded-[7px] border bg-white/85 p-2.5" style={{ borderColor: LN, boxShadow: '0 16px 30px -18px rgba(15,14,14,.45)', backdropFilter: 'blur(6px)' }}>
+          <div className="text-[11px] font-semibold leading-none">Painel</div>
+          <div className="text-[5.5px] mt-1 mb-2" style={{ color: MU }}>Entre para publicar e editar o conteúdo do blog.</div>
+          {['E-mail', 'Senha'].map((l) => (
+            <div key={l} className="mb-1.5">
+              <div className="text-[5.5px] font-medium mb-0.5">{l}</div>
+              <div className="h-3.5 rounded-[3px] border relative overflow-hidden" style={{ borderColor: LN }}>
+                {l === 'E-mail' && <span className="absolute left-1 top-1/2 -translate-y-1/2 h-1 rounded-full origin-left" style={{ width: 52, background: '#d4d4d4', animation: 'mdpType 6s steps(12) infinite' }} />}
+                {l === 'Senha' && <span className="absolute left-1 top-1/2 -translate-y-1/2 text-[6px] tracking-[1px] leading-none origin-left overflow-hidden whitespace-nowrap" style={{ width: 30, animation: 'mdpType 6s steps(6) .9s infinite' }}>••••••••</span>}
+              </div>
+            </div>
+          ))}
+          <div className="mt-2 h-4 rounded-[3px] grid place-items-center text-white text-[6.5px] font-medium" style={{ background: R, boxShadow: '0 6px 12px -8px rgba(176,30,45,.9)', animation: 'mdpPress 6s ease-in-out infinite' }}>
+            Entrar →
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export const modelosPreviews = {
   'modelo-painel-blog': PainelBlog,
+  'modelo-painel-blog-login': LoginBlog,
 };

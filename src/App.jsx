@@ -4,6 +4,7 @@ import { initialEffects } from './data/initialEffects';
 import { categories as sectionCategories } from './data/categories';
 import { buildPrompt } from './utils/buildPrompt';
 import { EffectCard } from './components/EffectCard';
+import { ModeloCard } from './components/ModeloCard';
 import { PromptModal } from './components/PromptModal';
 import { DetailModal } from './components/DetailModal';
 import { Toast } from './components/Toast';
@@ -52,17 +53,21 @@ export default function App() {
     setTimeout(() => setToast(null), 3000);
   };
 
+  // Modelos prontos (painéis e páginas inteiras) ficam no destaque do topo; o filtro e a grade são só dos efeitos.
+  const modelos = useMemo(() => effects.filter((e) => e.kind === 'modelo'), [effects]);
+  const efeitos = useMemo(() => effects.filter((e) => e.kind !== 'modelo'), [effects]);
+
   // Categories definition
   const categories = useMemo(() => {
     return [
-      { id: 'all', label: 'Todos os Efeitos', count: effects.length },
-      ...sectionCategories.map((c) => ({ ...c, count: effects.filter((e) => e.category === c.id).length })),
+      { id: 'all', label: 'Todos os Efeitos', count: efeitos.length },
+      ...sectionCategories.map((c) => ({ ...c, count: efeitos.filter((e) => e.category === c.id).length })),
     ];
-  }, [effects]);
+  }, [efeitos]);
 
   // Filtered effects list
   const filteredEffects = useMemo(() => {
-    return effects.filter((eff) => {
+    return efeitos.filter((eff) => {
       const matchCategory = selectedCategory === 'all' || eff.category === selectedCategory;
       const q = search.toLowerCase().trim();
       const matchSearch =
@@ -74,7 +79,7 @@ export default function App() {
         (eff.client && eff.client.toLowerCase().includes(q));
       return matchCategory && matchSearch;
     });
-  }, [effects, selectedCategory, search]);
+  }, [efeitos, selectedCategory, search]);
 
   // Handle direct prompt copy
   const handleCopyPrompt = (effect, section) => {
@@ -141,6 +146,39 @@ export default function App() {
 
       {/* Main Content: Controls + Effects Grid */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+
+        {/* Destaque: modelos prontos, antes do filtro dos efeitos */}
+        {modelos.length > 0 && (
+          <section aria-labelledby="modelos-prontos" className="space-y-4 pb-4">
+            <div>
+              <h2 id="modelos-prontos" className="text-2xl sm:text-3xl font-black tracking-tight text-white font-['Space_Grotesk']">
+                Modelos prontos
+              </h2>
+              <p className="mt-1.5 text-sm text-neutral-400">
+                Páginas e painéis completos para replicar em outro cliente, trocando só cores, fontes, logo e nome.
+              </p>
+            </div>
+            <div className="space-y-6">
+              {modelos.map((modelo) => (
+                <ModeloCard
+                  key={modelo.id}
+                  modelo={modelo}
+                  onOpenDetail={(m) => setActiveDetailModal(m)}
+                  onCopyPrompt={(m, autor) => handleCopyPrompt(m, autor)}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {modelos.length > 0 && (
+          <div className="flex items-end justify-between gap-4 pt-6 border-t border-white/10">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white font-['Space_Grotesk']">Efeitos</h2>
+              <p className="mt-1.5 text-sm text-neutral-400">Efeitos soltos para aplicar numa seção do site.</p>
+            </div>
+          </div>
+        )}
         
         {/* Controls Bar: Busca + Filtros por Categoria logo acima dos códigos */}
         <div className="space-y-4 rounded-2xl bg-[#070709] border border-white/10 p-5 shadow-xl">

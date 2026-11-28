@@ -92,12 +92,19 @@ export const modelosEffects = [
     badge: 'Foco Procuradorias',
     kind: 'modelo',
     id: 'modelo-painel-blog',
-    name: 'Painel do Blog + Login (modelo completo)',
+    name: 'Painel do Blog + Login',
     category: 'modelos',
-    categoryLabel: 'Modelos Completos',
+    categoryLabel: 'Modelos Prontos',
     description:
       'Painel administrativo de blog completo, pronto para replicar: login com fundo de tracinhos que fogem do mouse, menu lateral com pílula que desliza, visão geral com cartões 3D (pilha de posts, relógio, calendário que vira a folha), lista com filtros, editor Tiptap com imagem e vídeo redimensionáveis, nota de SEO, prévia do Google, configurações e troca de senha. Para outro cliente, mudam só cores, fontes, logo, nome e autor dos posts.',
     tags: ['painel', 'blog', 'login', 'admin', 'nextjs', 'tiptap', 'cms', 'seo', 'modelo'],
+    resumo:
+      'Painel administrativo de blog com página de login, pronto para replicar em outro cliente. Mantém 100% da estrutura, das animações e das funcionalidades: mudam só cores, fontes, logo, nome do cliente e autor dos posts.',
+    telas: [
+      { nome: 'Painel do blog', preview: 'modelo-painel-blog' },
+      { nome: 'Página de login', preview: 'modelo-painel-blog-login' },
+    ],
+    inclui: ['Login', 'Visão geral 3D', 'Lista de posts', 'Editor de texto', 'Imagem e vídeo', 'Nota de SEO', 'Prévia do Google', 'Configurações'],
     defaultSection: '',
     inputLabel: 'Cliente / autor dos posts',
     inputPlaceholder: 'Ex: Equipe Clínica Sorriso',
