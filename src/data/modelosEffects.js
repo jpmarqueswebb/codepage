@@ -103,8 +103,8 @@ export const modelosEffects = [
     resumo:
       'Painel administrativo de blog com página de login, pronto para replicar em outro cliente. Mantém 100% da estrutura, das animações e das funcionalidades: mudam só cores, fontes, logo, nome do cliente e autor dos posts.',
     telas: [
-      { nome: 'Painel do blog', preview: 'modelo-painel-blog' },
-      { nome: 'Página de login', preview: 'modelo-painel-blog-login' },
+      { nome: 'Painel do blog', aba: 'Painel', preview: 'modelo-painel-blog' },
+      { nome: 'Página de login', aba: 'Login', preview: 'modelo-painel-blog-login' },
     ],
     inclui: ['Login', 'Visão geral 3D', 'Lista de posts', 'Editor de texto', 'Imagem e vídeo', 'Nota de SEO', 'Prévia do Google', 'Configurações'],
     defaultSection: '',

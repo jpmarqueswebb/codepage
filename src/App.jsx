@@ -158,7 +158,7 @@ export default function App() {
                 Páginas e painéis completos para replicar em outro cliente, trocando só cores, fontes, logo e nome.
               </p>
             </div>
-            <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {modelos.map((modelo) => (
                 <ModeloCard
                   key={modelo.id}
