@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { X, Copy, Check, Bot, Code, Sparkles, Layers, Play } from 'lucide-react';
+import { X, Copy, Check, Bot, Code, Sparkles, Layers, Play, Download } from 'lucide-react';
 import { EffectPreview } from './EffectPreview';
-import { buildPrompt } from '../utils/buildPrompt';
+import { buildPrompt, modeloUrl } from '../utils/buildPrompt';
 
 export function DetailModal({ effect, onClose, onCopyPrompt, onCopyCode }) {
   if (!effect) return null;
 
   const [activeTab, setActiveTab] = useState('prompt');
-  const [targetSection, setTargetSection] = useState(effect.defaultSection || 'Hero Principal');
+  const [targetSection, setTargetSection] = useState(effect.defaultSection ?? 'Hero Principal');
+  const modelo = effect.kind === 'modelo';
   const [copied, setCopied] = useState(false);
 
   const reactCode = effect.frameworks?.react || effect.code || '';
@@ -94,21 +95,39 @@ export function DetailModal({ effect, onClose, onCopyPrompt, onCopyCode }) {
             </div>
           </div>
 
+          {/* Download do modelo completo */}
+          {effect.download && (
+            <a
+              href={effect.download}
+              download
+              className="flex items-center justify-between gap-3 p-4 rounded-xl bg-white/[0.04] border border-white/15 hover:border-white/40 transition-colors"
+            >
+              <span>
+                <span className="block text-xs font-mono uppercase text-white font-semibold">Código completo do modelo (.zip)</span>
+                <span className="block text-xs text-neutral-400 mt-0.5 break-all">{modeloUrl(effect)}</span>
+              </span>
+              <span className="shrink-0 flex items-center gap-1.5 px-3.5 py-2 bg-white text-black text-xs font-bold rounded-lg">
+                <Download className="w-3.5 h-3.5" />
+                Baixar
+              </span>
+            </a>
+          )}
+
           {/* Section Customizer */}
           <div className="p-4 rounded-xl bg-neutral-950 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <label className="text-xs font-mono uppercase text-white font-semibold block">
-                Seção de Destino no Prompt:
+                {modelo ? `${effect.inputLabel}:` : 'Seção de Destino no Prompt:'}
               </label>
               <p className="text-xs text-neutral-400">
-                A IA vai gerar o código encaixado exatamente nesta seção.
+                {modelo ? 'Vai no prompt como quem assina os posts. Vazio = nome do cliente do projeto.' : 'A IA vai gerar o código encaixado exatamente nesta seção.'}
               </p>
             </div>
             <input
               type="text"
               value={targetSection}
               onChange={(e) => setTargetSection(e.target.value)}
-              placeholder="Ex: Hero Principal, Seção de Preços..."
+              placeholder={effect.inputPlaceholder || 'Ex: Hero Principal, Seção de Preços...'}
               className="px-3.5 py-2 bg-black border border-white/20 rounded-xl text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-white sm:w-64"
             />
           </div>
@@ -136,7 +155,7 @@ export function DetailModal({ effect, onClose, onCopyPrompt, onCopyCode }) {
                 }`}
               >
                 <Code className="w-3.5 h-3.5" />
-                React JSX
+                {effect.tabLabels?.react || 'React JSX'}
               </button>
               <button
                 onClick={() => setActiveTab('tailwind')}
@@ -147,7 +166,7 @@ export function DetailModal({ effect, onClose, onCopyPrompt, onCopyCode }) {
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
-                HTML + Tailwind
+                {effect.tabLabels?.tailwind || 'HTML + Tailwind'}
               </button>
             </div>
 
@@ -176,7 +195,7 @@ export function DetailModal({ effect, onClose, onCopyPrompt, onCopyCode }) {
         {/* Footer */}
         <div className="p-5 border-t border-white/10 bg-neutral-950 flex items-center justify-between">
           <span className="text-xs text-neutral-400">
-            Pronto para integração direta na sua landing page.
+            {modelo ? 'O prompt já leva o link do .zip com o código completo.' : 'Pronto para integração direta na sua landing page.'}
           </span>
           <div className="flex items-center gap-3">
             <button

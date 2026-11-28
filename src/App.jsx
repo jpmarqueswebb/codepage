@@ -78,7 +78,8 @@ export default function App() {
 
   // Handle direct prompt copy
   const handleCopyPrompt = (effect, section) => {
-    const finalSection = section || effect.defaultSection || 'Hero Principal';
+    const modelo = effect.kind === 'modelo';
+    const finalSection = section || effect.defaultSection || (modelo ? '' : 'Hero Principal');
     const code = effect.frameworks?.react || effect.code || '';
 
     const promptText = buildPrompt({ effect, section: finalSection, code });
@@ -93,7 +94,10 @@ export default function App() {
       colors: ['#ffffff', '#aaaaaa', '#ffffff'],
     });
 
-    showToast('Prompt Copiado com Sucesso!', `Pronto para enviar à IA na seção "${finalSection}".`);
+    showToast(
+      'Prompt Copiado com Sucesso!',
+      modelo ? 'Pronto para enviar à IA com o link do modelo completo.' : `Pronto para enviar à IA na seção "${finalSection}".`,
+    );
   };
 
   // Handle direct code copy

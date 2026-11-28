@@ -3,7 +3,7 @@ import { EffectPreview } from './EffectPreview';
 import { Bot, Check, ArrowRight } from 'lucide-react';
 
 export function EffectCard({ effect, onOpenDetail, onCopyPrompt }) {
-  const [targetSection, setTargetSection] = useState(effect.defaultSection || 'Hero Principal');
+  const [targetSection, setTargetSection] = useState(effect.defaultSection ?? 'Hero Principal');
   const [copied, setCopied] = useState(false);
 
   const handleCopyPromptClick = (e) => {
@@ -38,13 +38,13 @@ export function EffectCard({ effect, onOpenDetail, onCopyPrompt }) {
 
         <div className="mt-auto pt-4">
           <label className="block text-[11px] font-mono text-neutral-500 uppercase tracking-wide mb-1.5">
-            Seção no seu site
+            {effect.inputLabel || 'Seção no seu site'}
           </label>
           <input
             type="text"
             value={targetSection}
             onChange={(e) => setTargetSection(e.target.value)}
-            placeholder="Ex: Hero Principal, Seção de Preços..."
+            placeholder={effect.inputPlaceholder || 'Ex: Hero Principal, Seção de Preços...'}
             className="w-full px-3 py-2 bg-neutral-950 border border-white/15 rounded-lg text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-white/60 transition-colors"
           />
 
