@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { Bot, Check, ArrowRight } from 'lucide-react';
 import { modelosPreviews } from './ModelosPreviews';
+import { paginasPreviews } from './PaginasPreviews';
+
+const previews = { ...modelosPreviews, ...paginasPreviews };
 
 // Card largo da seção "Modelos prontos": as telas do modelo lado a lado + informações e ações.
 export function ModeloCard({ modelo, onOpenDetail, onCopyPrompt }) {
@@ -16,9 +19,9 @@ export function ModeloCard({ modelo, onOpenDetail, onCopyPrompt }) {
   return (
     <article className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-6 rounded-2xl bg-[#070709] border border-white/15 p-4 sm:p-5 shadow-xl">
       {/* Telas do modelo */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 self-center">
+      <div className={`grid grid-cols-1 gap-3 self-center ${(modelo.telas || []).length > 1 ? 'sm:grid-cols-2' : ''}`}>
         {(modelo.telas || []).map((tela) => {
-          const Preview = modelosPreviews[tela.preview];
+          const Preview = previews[tela.preview];
           return (
             <figure key={tela.preview} className="min-w-0">
               <div className="rounded-xl overflow-hidden border border-white/10 bg-black">

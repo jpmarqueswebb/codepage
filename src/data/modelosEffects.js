@@ -2,6 +2,8 @@
 // Diferente dos efeitos: o código completo vai num .zip em public/modelos/ e o prompt explica
 // o que trocar (cores, fontes, logo, nome do cliente e autor) e o que não pode mudar.
 
+import { modelosPaginas } from './modelosPaginas';
+
 const MARCA_TS = `/*
   TUDO QUE MUDA DE UM CLIENTE PARA OUTRO fica aqui, mais:
     - cores: bloco @theme de src/app/globals.css (e as 2 cores escritas no SVG do cursor, logo abaixo dele)
@@ -112,6 +114,39 @@ export const modelosEffects = [
     tabLabels: { react: 'src/marca.ts', tailwind: 'Cores e fonte' },
     previewType: 'modelo-painel-blog',
     tech: ['Next.js 16', 'React 19', 'Tailwind v4', 'Tiptap 3', 'Server Actions', 'JSON (sem banco)'],
+    prompt: {
+      "campo": "AUTOR DOS POSTS",
+      "campoVazio": "o nome do cliente deste projeto (pergunte se não souber)",
+      "resumoTroca": "Só mudam cores, fontes, logo, nome do cliente e autor dos posts.",
+      "muda": [
+        "CORES: use a paleta do projeto. Em src/app/globals.css, no bloco @theme: --color-red = cor principal da marca (o nome \"red\" é só herança do modelo), --color-red-deep = versão escura, --color-red-soft = versão clara, --color-ink = texto/escuro, --color-paper, --color-paper-2 e --color-line = fundos e bordas. No mesmo arquivo, troque as 2 cores escritas dentro do SVG do cursor (%23b01e2d e %230f0e0e, com %23 no lugar de #). Não escreva cor fixa em nenhum outro arquivo: o painel inteiro (botões, pílula do menu, cartões 3D, relógio, calendário, fundo animado, nota de SEO, barras) já lê esses tokens.",
+        "FONTES: use as fontes do projeto. Em src/app/layout.tsx, troque Urbanist (next/font/google) pela fonte do projeto e aponte --font-sans e --font-serif (títulos) no globals.css para ela. Ajuste também o themeColor.",
+        "NOME E AUTOR: em src/marca.ts, preencha nome, nomeCurto, artigo (\"da\", \"do\" ou \"de\"), dominio, url, tagline e descricao com os dados do cliente, e autor.nome = {valor} (é quem assina os posts), além de autor.cargo e autor.sobre.",
+        "LOGO: troque public/logo.png pelo logo do cliente (versão para fundo claro) e ajuste logo.largura e logo.altura em src/marca.ts.",
+        "CATEGORIAS DO BLOG: em src/data/blog.ts, troque as categorias de exemplo pelas do cliente. Se não souber quais são, pergunte antes.",
+        "TEXTOS DO BLOG: em src/marca.ts > blog, troque título, subtítulo, chamada do fim do post, botões e exemplos dos campos para o assunto do cliente."
+      ],
+      "naoMuda": [
+        "O layout, os espaçamentos, os raios, as sombras, as animações e os tempos: entrada dos blocos, pílula que desliza no menu, botão \"Novo post\" com brilho, cartões 3D que inclinam com o mouse, relógio, calendário que vira a folha, fundo de tracinhos do login e do painel, gaveta no celular.",
+        "As funcionalidades: login com limite de tentativas e sessão assinada; filtros e busca de posts; editor Tiptap com imagem e vídeo redimensionáveis e alinháveis; redução da imagem antes do envio; checklist \"Pronto para publicar?\", nota de SEO e prévia do Google; rascunho guardado no navegador; pré-visualização do post, configurações e troca de senha.",
+        "Os textos de interface do painel. Não melhore, não simplifique e não reorganize nada."
+      ],
+      "integrar": [
+        "Se o projeto já é Next.js, siga a seção \"Para colocar dentro do site do cliente\" do LEIA-ME.md do modelo (rotas /admin, /admin/login e /media). Se não for Next.js, crie o painel como um app Next.js separado a partir do modelo.",
+        "Instale as dependências do package.json do modelo (next 16.4.6, @tiptap/*, sanitize-html, sharp, tailwindcss v4).",
+        "Produção: defina SESSION_SECRET (32 caracteres ou mais) e DATA_DIR (pasta fora do deploy). Crie o primeiro usuário com npm run admin -- add email@cliente.com \"Nome\"."
+      ],
+      "procurar": [
+        "b01e2d",
+        "8e1723",
+        "f0555a",
+        "Nome do Cliente",
+        "seudominio"
+      ],
+      "conferirExtra": "Procure em src/. Rode npm run build sem erros.",
+      "codigoTitulo": "ARQUIVO DE CONFIGURAÇÃO DA MARCA (src/marca.ts do modelo)"
+    },
     frameworks: { react: MARCA_TS, tailwind: TEMA_CSS },
   },
+  ...modelosPaginas,
 ];

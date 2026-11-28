@@ -28,46 +28,34 @@ export function modeloUrl(effect) {
   return `${origem}${effect.download}`;
 }
 
-// Modelo completo (ex.: painel do blog): replica 100% e troca só cores, fontes, logo, nome e autor.
+// Modelo completo (painel, página de links, obrigado...): replica 100% e troca só o que é do cliente.
+// Cada modelo traz no próprio dado o que muda, o que não pode mudar, como integrar e o que conferir.
 function buildModeloPrompt({ effect, autor, code, extra = '' }) {
-  const quem = autor.trim();
-  const autorTexto = quem ? `"${quem}"` : 'o nome do cliente deste projeto (pergunte se não souber)';
+  const p = effect.prompt || {};
+  const valor = autor.trim();
+  const valorTexto = valor ? `"${valor}"` : p.campoVazio || 'o do cliente deste projeto (pergunte se não souber)';
+  const fill = (s) => s.replace(/\{valor\}/g, valorTexto);
+  const lista = (itens) => itens.map((s, i) => `${i + 1}. ${fill(s)}`);
   const lines = [
-    `Chat, monte neste projeto o modelo "${effect.name}", replicando 100% da estrutura, das animações, dos efeitos e das funcionalidades. Só mudam cores, fontes, logo, nome do cliente e autor dos posts.`,
+    `Chat, monte neste projeto o modelo "${effect.name}", replicando 100% da estrutura, das animações, dos efeitos e das funcionalidades. ${p.resumoTroca || 'Só muda o que é do cliente.'}`,
     '',
     `MODELO: ${effect.name}`,
     `TECNOLOGIAS: ${(effect.tech || []).join(', ')}`,
     `CÓDIGO COMPLETO (baixe e descompacte): ${modeloUrl(effect)}`,
-    `AUTOR DOS POSTS: ${autorTexto}`,
+    `${p.campo || effect.inputLabel.toUpperCase()}: ${valorTexto}`,
     `O QUE É: ${effect.description}`,
     '',
     'O QUE MUDA (só isto, nada além):',
-    '1. CORES: use a paleta do projeto. Em src/app/globals.css, no bloco @theme: --color-red = cor principal da marca (o nome "red" é só herança do modelo), --color-red-deep = versão escura, --color-red-soft = versão clara, --color-ink = texto/escuro, --color-paper, --color-paper-2 e --color-line = fundos e bordas. No mesmo arquivo, troque as 2 cores escritas dentro do SVG do cursor (%23b01e2d e %230f0e0e, com %23 no lugar de #). Não escreva cor fixa em nenhum outro arquivo: o painel inteiro (botões, pílula do menu, cartões 3D, relógio, calendário, fundo animado, nota de SEO, barras) já lê esses tokens.',
-    '2. FONTES: use as fontes do projeto. Em src/app/layout.tsx, troque Urbanist (next/font/google) pela fonte do projeto e aponte --font-sans e --font-serif (títulos) no globals.css para ela. Ajuste também o themeColor.',
-    `3. NOME E AUTOR: em src/marca.ts, preencha nome, nomeCurto, artigo ("da", "do" ou "de"), dominio, url, tagline e descricao com os dados do cliente, e autor.nome = ${autorTexto} (é quem assina os posts), além de autor.cargo e autor.sobre.`,
-    '4. LOGO: troque public/logo.png pelo logo do cliente (versão para fundo claro) e ajuste logo.largura e logo.altura em src/marca.ts.',
-    '5. CATEGORIAS DO BLOG: em src/data/blog.ts, troque as categorias de exemplo pelas do cliente. Se não souber quais são, pergunte antes.',
-    '6. TEXTOS DO BLOG: em src/marca.ts > blog, troque título, subtítulo, chamada do fim do post, botões e exemplos dos campos para o assunto do cliente.',
+    ...lista(p.muda || []),
     '',
     'O QUE NÃO PODE MUDAR:',
-    '- O layout, os espaçamentos, os raios, as sombras, as animações e os tempos: entrada dos blocos, pílula que desliza no menu, botão "Novo post" com brilho, cartões 3D que inclinam com o mouse, relógio, calendário que vira a folha, fundo de tracinhos do login e do painel, gaveta no celular.',
-    '- As funcionalidades:',
-    '  - login com limite de tentativas e sessão assinada;',
-    '  - filtros e busca de posts;',
-    '  - editor Tiptap com imagem e vídeo redimensionáveis e alinháveis;',
-    '  - redução da imagem antes do envio;',
-    '  - checklist "Pronto para publicar?", nota de SEO e prévia do Google;',
-    '  - rascunho guardado no navegador;',
-    '  - pré-visualização do post, configurações e troca de senha.',
-    '- Os textos de interface do painel. Não melhore, não simplifique e não reorganize nada.',
+    ...(p.naoMuda || []).map((s) => `- ${fill(s)}`),
     '',
     'COMO INTEGRAR:',
-    '1. Se o projeto já é Next.js, siga a seção "Para colocar dentro do site do cliente" do LEIA-ME.md do modelo (rotas /admin, /admin/login e /media). Se não for Next.js, crie o painel como um app Next.js separado a partir do modelo.',
-    '2. Instale as dependências do package.json do modelo (next 16.4.6, @tiptap/*, sanitize-html, sharp, tailwindcss v4).',
-    '3. Produção: defina SESSION_SECRET (32 caracteres ou mais) e DATA_DIR (pasta fora do deploy). Crie o primeiro usuário com npm run admin -- add email@cliente.com "Nome".',
-    '4. No fim, procure em src/ por "b01e2d", "8e1723", "f0555a", "Nome do Cliente" e "seudominio": não pode sobrar nenhum. Rode npm run build sem erros.',
+    ...lista(p.integrar || []),
   ];
-  if (extra.trim()) lines.push(`5. INSTRUÇÃO EXTRA: ${extra.trim()}`);
-  lines.push('', '--- ARQUIVO DE CONFIGURAÇÃO DA MARCA (src/marca.ts do modelo) ---', code, '');
+  if (p.procurar?.length) lines.push(`${(p.integrar || []).length + 1}. No fim, procure por ${p.procurar.map((s) => `"${s}"`).join(', ')}: não pode sobrar nenhum.${p.conferirExtra ? ` ${p.conferirExtra}` : ''}`);
+  if (extra.trim()) lines.push(`INSTRUÇÃO EXTRA: ${extra.trim()}`);
+  lines.push('', `--- ${p.codigoTitulo || 'CONFIGURAÇÃO DO MODELO'} ---`, code, '');
   return lines.join('\n');
 }
