@@ -1,6 +1,7 @@
 // Monta a mensagem que vai para a IA. Não impõe cor nenhuma: o efeito sempre
 // assume a paleta, as fontes e o estilo do projeto onde for aplicado.
 export function buildPrompt({ effect, section, code, format = 'React', extra = '' }) {
+  if (effect.checklist) return buildChecklistPrompt({ effect, site: section, extra });
   if (effect.kind === 'modelo') return buildModeloPrompt({ effect, autor: section, code, extra });
   const lines = [
     `Chat, adicione este efeito no nosso site, exatamente na seção "${section}":`,
@@ -57,5 +58,54 @@ function buildModeloPrompt({ effect, autor, code, extra = '' }) {
   if (p.procurar?.length) lines.push(`${(p.integrar || []).length + 1}. No fim, procure por ${p.procurar.map((s) => `"${s}"`).join(', ')}: não pode sobrar nenhum.${p.conferirExtra ? ` ${p.conferirExtra}` : ''}`);
   if (extra.trim()) lines.push(`INSTRUÇÃO EXTRA: ${extra.trim()}`);
   lines.push('', `--- ${p.codigoTitulo || 'CONFIGURAÇÃO DO MODELO'} ---`, code, '');
+  return lines.join('\n');
+}
+
+// Checklist de entrega: não tem arquivo, o prompt leva a lista inteira e o formato do relatório.
+function buildChecklistPrompt({ effect, site = '', extra = '' }) {
+  const p = effect.prompt || {};
+  const alvo = site.trim() ? `do site "${site.trim()}"` : p.campoVazio || 'deste projeto';
+  const lines = [
+    `Chat, faça a checagem de entrega ${alvo} antes de publicar. Confira item por item da lista abaixo, no código e no navegador.`,
+    '',
+    'COMO FAZER:',
+    '1. Para cada item: confira. Se der para corrigir com segurança no código, corrija. Se depender do cliente ou de um acesso que você não tem (IDs, textos para aprovar, domínio), não invente: anote em "Precisa de você".',
+    '2. Não mude layout, cores, fontes, textos aprovados nem efeitos. Se um item pedir mudança visual (ex.: contraste baixo), me mostre a opção e pergunte antes.',
+    '3. Faça uma correção de cada vez e confira que nada quebrou (build sem erros, sem erro no console).',
+    '4. No fim, me entregue o relatório no formato do final desta mensagem.',
+  ];
+  if (extra.trim()) lines.push(`INSTRUÇÃO EXTRA: ${extra.trim()}`);
+  lines.push('', '--- CHECKLIST ---');
+  effect.checklist.forEach((g, i) => {
+    lines.push('', `${i + 1}. ${g.grupo.toUpperCase()}`);
+    g.itens.forEach((t, j) => lines.push(`   ${i + 1}.${j + 1} ${t}`));
+  });
+  lines.push('', '--- FORMATO DO RELATÓRIO ---', p.relatorio || '', '');
+  return lines.join('\n');
+}
+
+// Pacote: vários efeitos e modelos num prompt só, na ordem escolhida.
+// itens = [{ effect, section }]
+export function buildPacotePrompt(itens) {
+  const total = itens.length;
+  const lista = itens.map(({ effect, section }, i) => {
+    const onde = effect.kind === 'modelo' ? '' : ` (seção "${section || effect.defaultSection || 'Hero Principal'}")`;
+    return `${i + 1}. ${effect.name}${onde}`;
+  });
+  const lines = [
+    `Chat, aplique neste projeto os ${total} itens abaixo, um de cada vez e nesta ordem. Termine e confira cada item antes de passar para o próximo, sem desfazer o que já foi feito.`,
+    '',
+    'ITENS DO PACOTE:',
+    ...lista,
+    '',
+    'REGRA GERAL: todos os itens usam a paleta de cores, as fontes e o estilo do projeto. As cores dos códigos abaixo são só referência da página de origem.',
+  ];
+  itens.forEach(({ effect, section }, i) => {
+    const code = effect.frameworks?.react || effect.code || '';
+    const sec = section || effect.defaultSection || (effect.kind === 'modelo' ? '' : 'Hero Principal');
+    lines.push('', '', `==================== ITEM ${i + 1} DE ${total}: ${effect.name} ====================`, '');
+    lines.push(buildPrompt({ effect, section: sec, code }).trimEnd());
+  });
+  lines.push('', '', `No fim, me diga em uma lista curta o que foi feito em cada um dos ${total} itens.`, '');
   return lines.join('\n');
 }

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { EffectPreview } from './EffectPreview';
-import { Bot, Check, ArrowRight } from 'lucide-react';
+import { Bot, Check } from 'lucide-react';
+import { BotaoFavorito, BotoesSecundarios } from './CardBotoes';
 
-export function EffectCard({ effect, onOpenDetail, onCopyPrompt }) {
+export function EffectCard({ effect, onOpenDetail, onCopyPrompt, favorito, onToggleFavorito, noPacote, onTogglePacote }) {
   const [targetSection, setTargetSection] = useState(effect.defaultSection ?? 'Hero Principal');
   const [copied, setCopied] = useState(false);
 
@@ -26,6 +27,7 @@ export function EffectCard({ effect, onOpenDetail, onCopyPrompt }) {
               {effect.badge || effect.categoryLabel}
             </span>
           </div>
+          <BotaoFavorito ativo={favorito} onClick={() => onToggleFavorito(effect.id)} />
         </div>
       </div>
 
@@ -66,13 +68,7 @@ export function EffectCard({ effect, onOpenDetail, onCopyPrompt }) {
               )}
             </button>
 
-            <button
-              onClick={() => onOpenDetail(effect)}
-              className="w-full flex items-center justify-center gap-1.5 py-2 px-4 border border-white/10 hover:border-white/25 rounded-xl text-xs text-neutral-300 hover:text-white transition-colors cursor-pointer"
-            >
-              <span>Ver Detalhes</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+            <BotoesSecundarios onDetalhes={() => onOpenDetail(effect)} noPacote={noPacote} onPacote={() => onTogglePacote(effect, targetSection)} />
           </div>
         </div>
       </div>

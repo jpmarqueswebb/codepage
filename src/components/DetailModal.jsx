@@ -120,7 +120,7 @@ export function DetailModal({ effect, onClose, onCopyPrompt, onCopyCode }) {
                 {modelo ? `${effect.inputLabel}:` : 'Seção de Destino no Prompt:'}
               </label>
               <p className="text-xs text-neutral-400">
-                {modelo ? 'Vai no prompt como quem assina os posts. Vazio = nome do cliente do projeto.' : 'A IA vai gerar o código encaixado exatamente nesta seção.'}
+                {modelo ? effect.inputHint || 'Vai no prompt. Vazio = a IA usa o do projeto.' : 'A IA vai gerar o código encaixado exatamente nesta seção.'}
               </p>
             </div>
             <input
@@ -195,7 +195,7 @@ export function DetailModal({ effect, onClose, onCopyPrompt, onCopyCode }) {
         {/* Footer */}
         <div className="p-5 border-t border-white/10 bg-neutral-950 flex items-center justify-between">
           <span className="text-xs text-neutral-400">
-            {modelo ? 'O prompt já leva o link do .zip com o código completo.' : 'Pronto para integração direta na sua landing page.'}
+            {effect.checklist ? 'O prompt já leva o checklist completo e o formato do relatório.' : modelo ? 'O prompt já leva o link do .zip com o código completo.' : 'Pronto para integração direta na sua landing page.'}
           </span>
           <div className="flex items-center gap-3">
             <button

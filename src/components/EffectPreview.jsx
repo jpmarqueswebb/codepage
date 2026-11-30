@@ -12,12 +12,13 @@ import { loopMaisAulaPreviews } from './LoopMaisAulaPreviews';
 import { loopMaisSitePreviews } from './LoopMaisSitePreviews';
 import { modelosPreviews } from './ModelosPreviews';
 import { paginasPreviews } from './PaginasPreviews';
+import { kitsPreviews } from './KitsPreviews';
 import { Sparkles, ArrowRight, Check, Play, Eye } from 'lucide-react';
 
 export function EffectPreview({ effect, interactive = true }) {
   const type = effect.previewType;
 
-  const Vivi = vivianePreviews[type] || vivianeVendasPreviews[type] || uromedPreviews[type] || dimasPreviews[type] || golgotaPreviews[type] || partiuProPreviews[type] || joaoPedroPreviews[type] || loopMaisRxPreviews[type] || loopMaisLp4Previews[type] || loopMaisAulaPreviews[type] || loopMaisSitePreviews[type] || modelosPreviews[type] || paginasPreviews[type];
+  const Vivi = vivianePreviews[type] || vivianeVendasPreviews[type] || uromedPreviews[type] || dimasPreviews[type] || golgotaPreviews[type] || partiuProPreviews[type] || joaoPedroPreviews[type] || loopMaisRxPreviews[type] || loopMaisLp4Previews[type] || loopMaisAulaPreviews[type] || loopMaisSitePreviews[type] || modelosPreviews[type] || paginasPreviews[type] || kitsPreviews[type];
   if (Vivi) return <Vivi />;
 
   // --- 1. Canvas Filaments (Marcelo Cabral) ---

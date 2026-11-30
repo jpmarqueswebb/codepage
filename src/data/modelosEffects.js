@@ -3,6 +3,7 @@
 // o que trocar (cores, fontes, logo, nome do cliente e autor) e o que não pode mudar.
 
 import { modelosPaginas } from './modelosPaginas';
+import { modelosKits } from './modelosKits';
 
 const MARCA_TS = `/*
   TUDO QUE MUDA DE UM CLIENTE PARA OUTRO fica aqui, mais:
@@ -110,6 +111,7 @@ export const modelosEffects = [
     defaultSection: '',
     inputLabel: 'Cliente / autor dos posts',
     inputPlaceholder: 'Ex: Equipe Clínica Sorriso',
+    inputHint: 'Vai no prompt como quem assina os posts. Vazio = nome do cliente do projeto.',
     download: '/modelos/painel-blog.zip',
     tabLabels: { react: 'src/marca.ts', tailwind: 'Cores e fonte' },
     previewType: 'modelo-painel-blog',
@@ -149,4 +151,5 @@ export const modelosEffects = [
     frameworks: { react: MARCA_TS, tailwind: TEMA_CSS },
   },
   ...modelosPaginas,
+  ...modelosKits,
 ];
