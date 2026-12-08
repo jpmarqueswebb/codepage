@@ -5,15 +5,23 @@ import { categories as sectionCategories } from './data/categories';
 import { buildPrompt } from './utils/buildPrompt';
 import { EffectCard } from './components/EffectCard';
 import { ModeloCard } from './components/ModeloCard';
+import { NicheDropdown } from './components/NicheDropdown';
 import { PromptModal } from './components/PromptModal';
-import { DetailModal } from './components/DetailModal';
 import { Toast } from './components/Toast';
 import { PacoteBar, PacoteModal } from './components/Pacote';
-import { Search, RefreshCw, X } from 'lucide-react';
+import { Code2, Layers, Menu, Search, Star, X, Zap } from 'lucide-react';
+import { catalogThemes, getCatalogMetadata } from './data/catalogMetadata';
+import './catalog.css';
 
 const STORAGE_KEY = 'codepage_effects_v2';
 const FAVORITOS_KEY = 'codepage_favoritos';
 const PACOTE_KEY = 'codepage_pacote';
+
+const categoryGroups = [
+  { id: 'estrutura', label: 'Estrutura e navegação', categories: ['hero', 'navegacao', 'fundos', 'divisas', 'entradas'] },
+  { id: 'conteudo', label: 'Conteúdo e prova social', categories: ['textos', 'midia', 'cards', 'numeros', 'etapas', 'depoimentos'] },
+  { id: 'conversao', label: 'Conversão', categories: ['botoes', 'oferta', 'formularios', 'faq'] },
+];
 
 // Lê/grava listas pequenas do navegador sem quebrar se o armazenamento estiver bloqueado.
 const lerLista = (chave) => {
@@ -43,7 +51,7 @@ const combina = (e, termos) => {
 };
 
 export default function App() {
-  const [effects, setEffects] = useState(() => {
+  const [effects] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
@@ -82,36 +90,65 @@ export default function App() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+  const [view, setView] = useState('efeitos');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [theme, setTheme] = useState('all');
+  const [niche, setNiche] = useState('all');
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // Modals state
   const [activePromptModal, setActivePromptModal] = useState(null);
-  const [activeDetailModal, setActiveDetailModal] = useState(null);
   const [toast, setToast] = useState(null);
-
-  // Save to localStorage whenever effects change
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(effects));
-    } catch (e) {
-      console.error('Error saving effects to localStorage:', e);
-    }
-  }, [effects]);
 
   const showToast = (title, message = '') => {
     setToast({ title, message });
     setTimeout(() => setToast(null), 3000);
   };
 
-  // Modelos prontos (painéis e páginas inteiras) ficam no destaque do topo; o filtro e a grade são só dos efeitos.
-  // Favoritos aparecem primeiro entre os modelos.
-  const modelos = useMemo(() => {
-    const lista = effects.filter((e) => e.kind === 'modelo');
-    return [...lista.filter((m) => favoritos.includes(m.id)), ...lista.filter((m) => !favoritos.includes(m.id))];
-  }, [effects, favoritos]);
-  const efeitos = useMemo(() => effects.filter((e) => e.kind !== 'modelo'), [effects]);
   const termos = useMemo(() => normalizar(search).split(/\s+/).filter(Boolean), [search]);
-  const modelosAchados = useMemo(() => (termos.length ? modelos.filter((m) => combina(m, termos)) : []), [modelos, termos]);
+  const catalog = useMemo(() => effects.map((item) => ({ item, ...getCatalogMetadata(item) })), [effects]);
+  const modelos = catalog.filter(({ item }) => item.kind === 'modelo');
+  const efeitos = catalog.filter(({ item }) => item.kind !== 'modelo');
+  const salvos = catalog.filter(({ item }) => favoritos.includes(item.id));
+  const sections = [
+    { id: 'efeitos', label: 'Todos os efeitos', title: 'Biblioteca de efeitos', Icon: Zap, items: efeitos },
+    { id: 'modelos', label: 'Modelos prontos', title: 'Modelos prontos', Icon: Layers, items: modelos },
+    { id: 'favoritos', label: 'Meus favoritos', title: 'Meus favoritos', Icon: Star, items: salvos },
+  ];
+  const currentSection = sections.find(({ id }) => id === view);
+  const categoryCounts = new Map();
+  for (const { item } of efeitos) {
+    categoryCounts.set(item.category, (categoryCounts.get(item.category) || 0) + 1);
+  }
+  const selectedSection = sectionCategories.find(({ id }) => id === selectedCategory);
+  const title = selectedSection ? selectedSection.label : currentSection.title;
+  const scopedItems = currentSection.items.filter(({ item }) => !selectedSection || item.category === selectedCategory);
+  const niches = new Set(scopedItems.map((entry) => entry.niche));
+  if (niche !== 'all') niches.add(niche);
+  const nicheOptions = [...niches].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const results = scopedItems.filter((entry) =>
+    (theme === 'all' || entry.theme === theme) &&
+    (niche === 'all' || entry.niche === niche) &&
+    combina(entry.item, termos),
+  );
+  if (view === 'modelos') {
+    results.sort((a, b) => Number(favoritos.includes(b.item.id)) - Number(favoritos.includes(a.item.id)));
+  }
+
+  const navigate = (nextView, category = 'all') => {
+    setView(nextView);
+    setSelectedCategory(category);
+    setTheme('all');
+    setNiche('all');
+    setMenuOpen(false);
+    window.scrollTo(0, 0);
+  };
+
+  const clearFilters = () => {
+    setSearch('');
+    setTheme('all');
+    setNiche('all');
+  };
 
   const toggleFavorito = (id) => setFavoritos((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
   const togglePacote = (effect, section) => {
@@ -134,26 +171,6 @@ export default function App() {
     confetti({ particleCount: 50, spread: 70, origin: { y: 0.8 }, colors: ['#ffffff', '#aaaaaa', '#ffffff'] });
     showToast('Prompt do pacote copiado!', `${itensPacote.length} itens num prompt só, prontos para a IA.`);
   };
-  const irParaModelo = (id) => document.getElementById(`card-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-  // Categories definition
-  const categories = useMemo(() => {
-    return [
-      { id: 'all', label: 'Todos os Efeitos', count: efeitos.length },
-      { id: 'favoritos', label: '★ Meus favoritos', count: efeitos.filter((e) => favoritos.includes(e.id)).length },
-      ...sectionCategories.map((c) => ({ ...c, count: efeitos.filter((e) => e.category === c.id).length })),
-    ];
-  }, [efeitos, favoritos]);
-
-  // Filtered effects list
-  const filteredEffects = useMemo(() => {
-    return efeitos.filter((eff) => {
-      const matchCategory =
-        selectedCategory === 'all' ||
-        (selectedCategory === 'favoritos' ? favoritos.includes(eff.id) : eff.category === selectedCategory);
-      return matchCategory && combina(eff, termos);
-    });
-  }, [efeitos, selectedCategory, termos, favoritos]);
 
   // Handle direct prompt copy
   const handleCopyPrompt = (effect, section) => {
@@ -179,229 +196,130 @@ export default function App() {
     );
   };
 
-  // Handle direct code copy
-  const handleCopyCode = (effect) => {
-    const code = effect.frameworks?.react || effect.code || '';
-    navigator.clipboard.writeText(code);
-    showToast('Código Copiado!', `${effect.name} copiado para a área de transferência.`);
-  };
-
-  // Reset to default
-  const handleResetToDefault = () => {
-    if (window.confirm('Deseja restaurar os códigos e efeitos padrão?')) {
-      setEffects(initialEffects);
-      showToast('Biblioteca Restaurada', 'Efeitos padrão restabelecidos.');
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-black text-neutral-100 flex flex-col font-sans selection:bg-white selection:text-black">
-      
-      {/* Hero Banner Showcase (Sem Header acima) */}
-      <section className="relative border-b border-white/10 bg-gradient-to-b from-neutral-950/80 via-black to-black overflow-hidden pt-16 pb-14 px-4 sm:px-6 lg:px-8">
-        {/* Grade sutil de fundo */}
-        <div className="absolute inset-0 noir-grid opacity-30 pointer-events-none" />
-        
-        {/* Ambient Top Glow */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[650px] h-36 bg-white/5 blur-3xl pointer-events-none rounded-full" />
+    <div className="catalog">
+      <a className="catalog-skip" href="#galeria">Pular para a galeria</a>
+      <header className="catalog-mobile-header">
+        <span className="catalog-brand"><span className="catalog-brand-icon"><Code2 size={20} aria-hidden="true" /></span> Codepage</span>
+        <button
+          type="button"
+          aria-expanded={menuOpen}
+          aria-controls="catalog-sidebar"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          {menuOpen ? <X size={18} /> : <Menu size={18} />} <span>Menu</span>
+        </button>
+      </header>
 
-        <div className="relative z-10 max-w-5xl mx-auto text-center space-y-4">
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-white font-['Space_Grotesk'] leading-[1.08]">
-            O Acervo de Códigos e Efeitos das suas Páginas
-          </h1>
-
-          <p className="max-w-2xl mx-auto text-sm sm:text-base text-neutral-400 leading-relaxed">
-            Selecione qualquer código de efeito, defina a seção do site no card e clique em 
-            <strong className="text-white font-semibold"> "Copiar Prompt para IA"</strong>. 
-            O prompt já sai formatado para a IA aplicar o efeito com as cores do seu projeto.
-          </p>
+      <aside id="catalog-sidebar" className={'catalog-sidebar' + (menuOpen ? ' is-open' : '')}>
+        <div className="catalog-sidebar-brand">
+          <span className="catalog-brand"><span className="catalog-brand-icon"><Code2 size={22} aria-hidden="true" /></span> Codepage</span>
         </div>
-      </section>
 
-      {/* Main Content: Controls + Effects Grid */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-
-        {/* Destaque: modelos prontos, antes do filtro dos efeitos */}
-        {modelos.length > 0 && (
-          <section aria-labelledby="modelos-prontos" className="space-y-4 pb-4">
-            <div>
-              <h2 id="modelos-prontos" className="text-2xl sm:text-3xl font-black tracking-tight text-white font-['Space_Grotesk']">
-                Modelos prontos
-              </h2>
-              <p className="mt-1.5 text-sm text-neutral-400">
-                Páginas e painéis completos para replicar em outro cliente, trocando só cores, fontes, logo e nome.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {modelos.map((modelo) => (
-                <ModeloCard
-                  key={modelo.id}
-                  modelo={modelo}
-                  onOpenDetail={(m) => setActiveDetailModal(m)}
-                  onCopyPrompt={(m, autor) => handleCopyPrompt(m, autor)}
-                  favorito={favoritos.includes(modelo.id)}
-                  onToggleFavorito={toggleFavorito}
-                  noPacote={pacote.some((p) => p.id === modelo.id)}
-                  onTogglePacote={togglePacote}
-                />
+        <nav aria-label="Navegação do acervo">
+          <div className="catalog-nav-group catalog-nav-library" role="group" aria-label="Biblioteca">
+            {sections.map(({ id, label, Icon, items }) => (
+              <button
+                key={id}
+                type="button"
+                aria-current={view === id && selectedCategory === 'all' ? 'page' : undefined}
+                onClick={() => navigate(id)}
+              >
+                <Icon size={16} aria-hidden="true" />
+                <span>{label}</span>
+                <small>{items.length}</small>
+              </button>
+            ))}
+          </div>
+          {categoryGroups.map((group) => (
+            <div key={group.id} className="catalog-nav-group" role="group" aria-labelledby={'nav-' + group.id}>
+              <h2 id={'nav-' + group.id}>{group.label}</h2>
+              {sectionCategories.filter(({ id }) => group.categories.includes(id)).map(({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-current={view === 'efeitos' && selectedCategory === id ? 'page' : undefined}
+                  onClick={() => navigate('efeitos', id)}
+                >
+                  <span>{label}</span>
+                  <small>{categoryCounts.get(id) || 0}</small>
+                </button>
               ))}
             </div>
-          </section>
-        )}
+          ))}
+        </nav>
+      </aside>
 
-        {modelos.length > 0 && (
-          <div className="flex items-end justify-between gap-4 pt-6 border-t border-white/10">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white font-['Space_Grotesk']">Efeitos</h2>
-              <p className="mt-1.5 text-sm text-neutral-400">Efeitos soltos para aplicar numa seção do site.</p>
-            </div>
+      <main id="galeria" tabIndex={-1} className={'catalog-main' + (itensPacote.length ? ' catalog-main-with-package' : '')}>
+        <header className="catalog-heading">
+          <div>
+            <h1>{title}</h1>
+            {view === 'modelos' && <p>Páginas, painéis e kits completos. Copie o prompt e cole na sua IA.</p>}
+            {view === 'efeitos' && !selectedSection && <p>Escolha um efeito, veja a prévia e copie o prompt para o seu projeto.</p>}
           </div>
-        )}
-        
-        {/* Controls Bar: Busca + Filtros por Categoria logo acima dos códigos */}
-        <div className="space-y-4 rounded-2xl bg-[#070709] border border-white/10 p-5 shadow-xl">
-          
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            {/* Search Input */}
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                ref={buscaRef}
-                type="text"
-                placeholder="Buscar por palavra: contador, carrossel, whatsapp, cliente..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                onKeyDown={(e) => e.key === 'Escape' && setSearch('')}
-                aria-label="Buscar efeitos e modelos"
-                className="w-full pl-10 pr-10 py-2.5 bg-neutral-950 border border-white/15 rounded-xl text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-white focus:ring-1 focus:ring-white transition-all font-sans"
-              />
-              {search ? (
-                <button
-                  onClick={() => { setSearch(''); buscaRef.current?.focus(); }}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-neutral-400 hover:text-white hover:bg-white/10 cursor-pointer"
-                  aria-label="Limpar busca"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              ) : (
-                <kbd className="hidden md:block absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-neutral-500 border border-white/15 rounded px-1.5 py-0.5 pointer-events-none">/</kbd>
-              )}
-            </div>
+          <span className="catalog-result-count" aria-live="polite">
+            {results.length} {results.length === 1 ? 'resultado' : 'resultados'}
+          </span>
+        </header>
 
-            {/* Quick Status / Reset */}
-            <div className="flex items-center justify-between md:justify-end gap-3 text-xs">
-              <span className="text-xs font-bold text-white bg-white/10 px-3 py-1.5 rounded-lg border border-white/10 font-mono">
-                {filteredEffects.length} {filteredEffects.length === 1 ? 'efeito' : 'efeitos'}
-              </span>
-
-              <button
-                onClick={handleResetToDefault}
-                className="flex items-center gap-1.5 text-xs text-neutral-400 hover:text-white transition-colors py-1.5 px-3 rounded-lg hover:bg-white/5 border border-transparent hover:border-white/10"
-                title="Restaurar efeitos padrão"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>Restaurar</span>
+        <div className="catalog-filters" role="search" aria-label="Filtrar acervo">
+          <div className="catalog-search">
+            <Search size={18} aria-hidden="true" />
+            <input
+              ref={buscaRef}
+              type="search"
+              aria-label="Buscar no acervo"
+              placeholder="Buscar por nome ou cliente"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              onKeyDown={(event) => event.key === 'Escape' && setSearch('')}
+            />
+            {search ? (
+              <button type="button" aria-label="Limpar busca" onClick={() => { setSearch(''); buscaRef.current?.focus(); }}>
+                <X size={16} />
               </button>
-            </div>
+            ) : <kbd aria-hidden="true">/</kbd>}
           </div>
-
-          {/* Filtro por seção da página */}
-          <div className="pt-4 border-t border-white/5">
-            <p className="text-[11px] font-mono uppercase tracking-wide text-neutral-500 mb-3">
-              Filtrar por seção da página
-            </p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-1.5">
-              {categories.map((cat) => {
-                const isActive = selectedCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    onClick={() => setSelectedCategory(cat.id)}
-                    className={`flex items-center justify-between gap-2 min-w-0 px-3 py-2 rounded-lg text-xs text-left transition-colors cursor-pointer border ${
-                      isActive
-                        ? 'bg-white text-black font-semibold border-white'
-                        : 'text-neutral-400 border-transparent hover:text-white hover:bg-white/5'
-                    }`}
-                  >
-                    <span className="truncate">{cat.label}</span>
-                    {cat.count !== undefined && (
-                      <span className={`shrink-0 text-[10px] font-mono tabular-nums ${
-                        isActive ? 'text-black/60' : 'text-neutral-600'
-                      }`}>
-                        {cat.count}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+          <div className="catalog-themes" role="group" aria-label="Tema da prévia">
+            {catalogThemes.map(({ id, label }) => (
+              <button key={id} type="button" aria-pressed={theme === id} onClick={() => setTheme(id)}>
+                {label}
+              </button>
+            ))}
           </div>
-
+          <NicheDropdown options={nicheOptions} value={niche} onChange={setNiche} />
         </div>
 
-        {/* Busca também encontra modelos prontos (que ficam no destaque lá em cima) */}
-        {modelosAchados.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 -mt-2 text-xs">
-            <span className="text-neutral-400">Também nos modelos prontos:</span>
-            {modelosAchados.map((m) => (
-              <button
-                key={m.id}
-                onClick={() => irParaModelo(m.id)}
-                className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-white hover:bg-white hover:text-black transition-colors cursor-pointer"
-              >
-                {m.name} ↑
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Cards Grid */}
-        {filteredEffects.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredEffects.map((effect) => (
-              <EffectCard
-                key={effect.id}
-                effect={effect}
-                onOpenDetail={(eff) => setActiveDetailModal(eff)}
-                onCopyPrompt={(eff, sec) => handleCopyPrompt(eff, sec)}
-                favorito={favoritos.includes(effect.id)}
-                onToggleFavorito={toggleFavorito}
-                noPacote={pacote.some((p) => p.id === effect.id)}
-                onTogglePacote={togglePacote}
-              />
-            ))}
+        {results.length ? (
+          <div className={'catalog-grid' + (view === 'modelos' ? ' catalog-grid-models' : '')}>
+            {results.map(({ item }) => {
+              const isModel = item.kind === 'modelo';
+              const Card = isModel ? ModeloCard : EffectCard;
+              const resource = isModel ? { modelo: item } : { effect: item };
+              return (
+                <Card
+                  key={item.id}
+                  {...resource}
+                  onCopyPrompt={handleCopyPrompt}
+                  favorito={favoritos.includes(item.id)}
+                  onToggleFavorito={toggleFavorito}
+                  noPacote={pacote.some((p) => p.id === item.id)}
+                  onTogglePacote={togglePacote}
+                />
+              );
+            })}
           </div>
         ) : (
-          <div className="text-center py-20 border border-dashed border-white/15 rounded-2xl bg-neutral-950/40 p-8">
-            <p className="text-base font-semibold text-white">
-              {selectedCategory === 'favoritos' && !search ? 'Nenhum favorito ainda' : 'Nenhum código encontrado'}
-            </p>
-            <p className="text-xs text-neutral-400 mt-1">
-              {selectedCategory === 'favoritos' && !search
-                ? 'Clique na estrela no canto de qualquer card para guardar aqui os efeitos que você mais usa.'
-                : 'Tente buscar por outro termo ou limpe os filtros de categoria.'}
-            </p>
-            <button
-              onClick={() => { setSearch(''); setSelectedCategory('all'); }}
-              className="mt-4 px-4 py-2 bg-white text-black font-bold text-xs rounded-xl"
-            >
-              Limpar Filtros
-            </button>
+          <div className="catalog-empty">
+            <h2>{view === 'favoritos' && !salvos.length ? 'Nenhum favorito ainda' : 'Nenhum resultado com esses filtros'}</h2>
+            {view === 'favoritos' && !salvos.length ? (
+              <p>Clique na estrela de um card para guardar o item aqui.</p>
+            ) : (
+              <button type="button" onClick={clearFilters}>Limpar filtros</button>
+            )}
           </div>
         )}
-
       </main>
-
-      {/* Footer Minimalista */}
-      <footer className={`border-t border-white/10 bg-black pt-8 ${itensPacote.length ? 'pb-28' : 'pb-8'} px-4 sm:px-6 lg:px-8 text-xs text-neutral-500`}>
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-white font-['Space_Grotesk']">CODEPAGE</span>
-            <span>•</span>
-            <span>Códigos & Efeitos para Landing Pages</span>
-          </div>
-        </div>
-      </footer>
 
       {/* Modals */}
       {activePromptModal && (
@@ -410,15 +328,6 @@ export default function App() {
           targetSection={activePromptModal.section}
           onClose={() => setActivePromptModal(null)}
           onCopyPrompt={handleCopyPrompt}
-        />
-      )}
-
-      {activeDetailModal && (
-        <DetailModal
-          effect={activeDetailModal}
-          onClose={() => setActiveDetailModal(null)}
-          onCopyPrompt={handleCopyPrompt}
-          onCopyCode={handleCopyCode}
         />
       )}
 

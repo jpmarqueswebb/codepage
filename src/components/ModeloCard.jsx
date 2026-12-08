@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Bot, Check, Sparkles } from 'lucide-react';
-import { BotaoFavorito, BotoesSecundarios } from './CardBotoes';
+import { BotaoFavorito, BotaoPacote } from './CardBotoes';
 import { modelosPreviews } from './ModelosPreviews';
 import { paginasPreviews } from './PaginasPreviews';
 import { kitsPreviews } from './KitsPreviews';
@@ -9,7 +9,7 @@ const previews = { ...modelosPreviews, ...paginasPreviews, ...kitsPreviews };
 
 // Card da seção "Modelos prontos": no mesmo formato dos cards de efeito (tela em cima, texto embaixo),
 // com borda em degradê e brilho para se destacar. Modelo com mais de uma tela ganha abas sobre a prévia.
-export function ModeloCard({ modelo, onOpenDetail, onCopyPrompt, favorito, onToggleFavorito, noPacote, onTogglePacote }) {
+export function ModeloCard({ modelo, onCopyPrompt, favorito, onToggleFavorito, noPacote, onTogglePacote }) {
   const [autor, setAutor] = useState('');
   const [copied, setCopied] = useState(false);
   const telas = modelo.telas || [];
@@ -24,9 +24,7 @@ export function ModeloCard({ modelo, onOpenDetail, onCopyPrompt, favorito, onTog
 
   return (
     <article id={`card-${modelo.id}`} className="scroll-mt-6 group relative flex flex-col rounded-2xl p-px bg-gradient-to-b from-white/45 via-white/10 to-white/20 shadow-[0_0_0_1px_rgba(255,255,255,0.04),0_24px_60px_-28px_rgba(255,255,255,0.25)] hover:shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_28px_70px_-26px_rgba(255,255,255,0.4)] hover:-translate-y-1 transition-all duration-300">
-      <div className="relative flex-1 flex flex-col rounded-[15px] bg-[#0a0a0d] overflow-hidden">
-        {/* brilho suave no topo */}
-        <span aria-hidden className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-72 h-40 rounded-full bg-white/10 blur-3xl" />
+      <div className="relative flex-1 flex flex-col rounded-[15px] bg-neutral-950 overflow-hidden">
 
         {/* Tela do modelo */}
         <div className="relative p-3.5 pb-0">
@@ -61,26 +59,13 @@ export function ModeloCard({ modelo, onOpenDetail, onCopyPrompt, favorito, onTog
 
         {/* Texto */}
         <div className="relative p-4 flex-1 flex flex-col">
-          <span className="self-start text-[10px] font-mono uppercase tracking-wider text-neutral-400">{modelo.badge}</span>
-          <h3 className="mt-1 text-lg font-bold text-white tracking-tight font-['Space_Grotesk']">{modelo.name}</h3>
+          <h2 className="text-xl font-bold leading-tight text-white tracking-tight">{modelo.name}</h2>
           <p className="mt-1.5 text-xs text-neutral-400 leading-relaxed line-clamp-3">{modelo.resumo || modelo.description}</p>
 
-          {modelo.inclui && (
-            <ul className="mt-3 flex flex-wrap gap-1.5">
-              {modelo.inclui.slice(0, 5).map((item) => (
-                <li key={item} className="text-[10.5px] text-neutral-300 bg-white/5 border border-white/10 px-2 py-0.5 rounded-md">
-                  {item}
-                </li>
-              ))}
-              {modelo.inclui.length > 5 && (
-                <li className="text-[10.5px] text-neutral-500 px-1 py-0.5">+{modelo.inclui.length - 5}</li>
-              )}
-            </ul>
-          )}
-
           <div className="mt-auto pt-4">
-            <label className="block text-[11px] font-mono text-neutral-500 uppercase tracking-wide mb-1.5">{modelo.inputLabel}</label>
+            <label htmlFor={'section-' + modelo.id} className="block text-[11px] font-mono text-neutral-400 uppercase tracking-wide mb-1.5">{modelo.inputLabel}</label>
             <input
+              id={'section-' + modelo.id}
               type="text"
               value={autor}
               onChange={(e) => setAutor(e.target.value)}
@@ -94,8 +79,8 @@ export function ModeloCard({ modelo, onOpenDetail, onCopyPrompt, favorito, onTog
               >
                 {copied ? (
                   <>
-                    <Check className="w-4 h-4 text-emerald-600" />
-                    <span className="text-emerald-950">Prompt Copiado para IA!</span>
+                    <Check className="w-4 h-4" />
+                    <span>Prompt copiado!</span>
                   </>
                 ) : (
                   <>
@@ -104,7 +89,7 @@ export function ModeloCard({ modelo, onOpenDetail, onCopyPrompt, favorito, onTog
                   </>
                 )}
               </button>
-              <BotoesSecundarios onDetalhes={() => onOpenDetail(modelo)} noPacote={noPacote} onPacote={() => onTogglePacote(modelo, autor)} />
+              <BotaoPacote noPacote={noPacote} onPacote={() => onTogglePacote(modelo, autor)} />
             </div>
           </div>
         </div>
