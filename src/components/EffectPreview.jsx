@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { vivianePreviews } from './VivianePreviews';
 import { vivianeVendasPreviews } from './VivianeVendasPreviews';
+import { vivianeBoasVindasPreviews } from './VivianeBoasVindasPreviews';
+import { vivianeSimuladoPreviews } from './VivianeSimuladoPreviews';
 import { uromedPreviews } from './UromedPreviews';
 import { dimasPreviews } from './DimasPreviews';
 import { golgotaPreviews } from './GolgotaPreviews';
@@ -18,7 +20,7 @@ import { Sparkles, ArrowRight, Check, Play, Eye } from 'lucide-react';
 export function EffectPreview({ effect, interactive = true }) {
   const type = effect.previewType;
 
-  const Vivi = vivianePreviews[type] || vivianeVendasPreviews[type] || uromedPreviews[type] || dimasPreviews[type] || golgotaPreviews[type] || partiuProPreviews[type] || joaoPedroPreviews[type] || loopMaisRxPreviews[type] || loopMaisLp4Previews[type] || loopMaisAulaPreviews[type] || loopMaisSitePreviews[type] || modelosPreviews[type] || paginasPreviews[type] || kitsPreviews[type];
+  const Vivi = vivianePreviews[type] || vivianeVendasPreviews[type] || vivianeBoasVindasPreviews[type] || vivianeSimuladoPreviews[type] || uromedPreviews[type] || dimasPreviews[type] || golgotaPreviews[type] || partiuProPreviews[type] || joaoPedroPreviews[type] || loopMaisRxPreviews[type] || loopMaisLp4Previews[type] || loopMaisAulaPreviews[type] || loopMaisSitePreviews[type] || modelosPreviews[type] || paginasPreviews[type] || kitsPreviews[type];
   if (Vivi) return <Vivi />;
 
   // --- 1. Canvas Filaments (Marcelo Cabral) ---
